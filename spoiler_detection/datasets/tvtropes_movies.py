@@ -1,4 +1,5 @@
 import csv
+import os
 
 import numpy as np
 import tensorflow as tf
@@ -6,10 +7,12 @@ import transformers
 
 from .utils import encode, enforce_max_sent_per_example
 
-DATA_SOURCES = {
-    "train": "https://spoiler-datasets.s3.eu-central-1.amazonaws.com/tvtropes_movie-train.balanced.csv",
-    "val": "https://spoiler-datasets.s3.eu-central-1.amazonaws.com/tvtropes_movie-dev1.balanced.csv",
-    "test": "https://spoiler-datasets.s3.eu-central-1.amazonaws.com/tvtropes_movie-test.balanced.csv",
+DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data")
+
+DATA_FILES = {
+    "train": os.path.join(DATA_DIR, "tvtropes_movie-train.balanced.csv"),
+    "val": os.path.join(DATA_DIR, "tvtropes_movie-dev1.balanced.csv"),
+    "test": os.path.join(DATA_DIR, "tvtropes_movie-test.balanced.csv"),
 }
 
 
@@ -21,9 +24,15 @@ class TvTropesMovieSingleDataset:
         self.max_length = hparams.max_length
 
     def get_dataset(self, dataset_type):
+        filepath = DATA_FILES[dataset_type]
+        if not os.path.exists(filepath):
+            raise FileNotFoundError(
+                f"Dataset file not found: {filepath}\n"
+                f"Download it from: https://spoiler-datasets.s3.eu-central-1.amazonaws.com/{os.path.basename(filepath)}"
+            )
         X = list()
         y = list()
-        with open(transformers.cached_path(DATA_SOURCES[dataset_type])) as file:
+        with open(filepath) as file:
             reader = csv.reader(file)
             next(reader)  # skip header
             for sentence, spoiler, verb, page, trope in reader:

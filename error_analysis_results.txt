@@ -1,0 +1,560 @@
+================================================================================
+  ERROR ANALYSIS — Spoiler Detection Models
+================================================================================
+
+################################################################################
+# ERROR ANALYSIS: BERT — Movies
+################################################################################
+
+  Total samples: 1477
+  Class distribution: 777 spoiler (52.6%) / 700 non-spoiler (47.4%)
+  TP: 178  FP: 122  TN: 578  FN: 599
+  Error rate: 48.8%
+
+  --- Prediction Confidence Distribution ---
+  Bin             Count % of total  Spoiler %
+  ------------ -------- ---------- ----------
+  [0.1-0.2)          1       0.1%       0.0%
+  [0.2-0.3)        100       6.8%      49.0%
+  [0.3-0.4)        496      33.6%      48.6%
+  [0.4-0.5)        580      39.3%      53.3%
+  [0.5-0.6)        262      17.7%      58.0%
+  [0.6-0.7)         36       2.4%      69.4%
+  [0.7-0.8)          2       0.1%      50.0%
+
+  --- Error Rate by Sentence Length ---
+  Length             Count  Error %       FP       FN  Spoiler %
+  --------------- -------- -------- -------- -------- ----------
+  1-5                  100    45.0%        5       40      46.0%
+  6-10                 278    43.2%       11      109      44.6%
+  11-20                538    50.0%       44      225      51.7%
+  21-30                349    49.9%       39      135      56.2%
+  31-50                187    52.9%       21       78      61.5%
+  51-100                24    54.2%        2       11      70.8%
+  101+                   1   100.0%        0        1     100.0%
+
+  --- High-Confidence False Positives (predicted spoiler, actually not) ---
+  1. [conf=0.7374] "Used when Rossum's founder makes a last ditch effort to convince his  pawns   family  that he needs to  mind control the..."
+  2. [conf=0.6940] "Sitting on my couch, eating all my food."
+  3. [conf=0.6807] "Similarly, in one episode, characters describe how someone could become effectively immortal at the expense of others, b..."
+  4. [conf=0.6706] "Renata and her grandmother Grazia swore vengueance against Lorenzo, so she took a job with him, in order to seduce him, ..."
+  5. [conf=0.6638] "Subverted when Sawyer has  Tom at his mercy."
+  6. [conf=0.6459] "This was because the distributors' test audiences apparently felt it went on too long, even though fans of the show (tho..."
+  7. [conf=0.6422] "Mo, he had a happy relationship with his adopted parents, then discovered he was adopted and went searching for biologic..."
+  8. [conf=0.6278] "Courtney in  China  lost because her bra kept slipping and she kept turning around to cover it up."
+  9. [conf=0.6274] "She had a brief romance with Lautaro, Lorenzo's son, but continued the plan."
+  10. [conf=0.6189] "Inspired By  the film  Alice Doesn't Live Here Anymore."
+
+  --- High-Confidence False Negatives (predicted non-spoiler, actually spoiler) ---
+  1. [conf=0.2057] "Over at Opposition HQ Cal Richards  also delivers a speech , but his is a tad less rousing, and a lot less articulate:  ..."
+  2. [conf=0.2232] " One could argue that, due to  Black and Grey Morality , everyone on the show is evil in one way or another, but no one ..."
+  3. [conf=0.2274] "There ha been much fan speculation that he's not the only one."
+  4. [conf=0.2274] "Don't ask what happened to   Wash and Book  in  Firefly , just don't."
+  5. [conf=0.2372] "When Phil Smith tells Olly  Emma has dumped him  before Emma can break the news herself, Phil receives a hot cup of coff..."
+  6. [conf=0.2379] "Others include Sayid's "Basra Incident" and Sawyer's "Tampa Job"."
+  7. [conf=0.2515] "and  working on the lists of candidates for Jacob's replacement."
+  8. [conf=0.2519] "Glenn on  Malcolm's sacking "Is this good?"
+  9. [conf=0.2522] "If Mags Bennett didn't qualify as one before,  crippling her son Coover's hand with a ball peen hammer  should remove al..."
+  10. [conf=0.2533] " Richard Alpert  skirts damn close to this in season 6, but is eventually pulled back from the edge by Hurley."
+
+  --- Most Frequent Words in False Positives (top 20) ---
+  -(8), people(8), episode(7), actually(7), .(7), "the(6)
+
+  --- Most Frequent Words in False Negatives (top 20) ---
+  .(143), ,(77), season(46), it's(33), "(30), man(29), he's(26)
+
+  --- Borderline Predictions (0.45 < prob < 0.55) ---
+  432 samples (29.2% of test set) in the borderline zone
+  Accuracy in borderline zone: 46.5%
+  Spoiler rate in borderline zone: 57.4%
+
+################################################################################
+# ERROR ANALYSIS: TF-IDF+LogReg — Movies
+################################################################################
+
+  Total samples: 1477
+  Class distribution: 777 spoiler (52.6%) / 700 non-spoiler (47.4%)
+  TP: 490  FP: 192  TN: 508  FN: 287
+  Error rate: 32.4%
+
+  --- Prediction Confidence Distribution ---
+  Bin             Count % of total  Spoiler %
+  ------------ -------- ---------- ----------
+  [0.0-0.1)          1       0.1%       0.0%
+  [0.1-0.2)         50       3.4%      14.0%
+  [0.2-0.3)        154      10.4%      24.7%
+  [0.3-0.4)        282      19.1%      35.5%
+  [0.4-0.5)        308      20.9%      46.1%
+  [0.5-0.6)        257      17.4%      61.1%
+  [0.6-0.7)        231      15.6%      74.9%
+  [0.7-0.8)        145       9.8%      79.3%
+  [0.8-0.9)         44       3.0%      93.2%
+  [0.9-1.0)          5       0.3%      80.0%
+
+  --- Error Rate by Sentence Length ---
+  Length             Count  Error %       FP       FN  Spoiler %
+  --------------- -------- -------- -------- -------- ----------
+  1-5                  100    46.0%       10       36      46.0%
+  6-10                 278    35.6%       28       71      44.6%
+  11-20                538    30.9%       70       96      51.7%
+  21-30                349    31.5%       54       56      56.2%
+  31-50                187    27.8%       27       25      61.5%
+  51-100                24    25.0%        3        3      70.8%
+  101+                   1     0.0%        0        0     100.0%
+
+  --- High-Confidence False Positives (predicted spoiler, actually not) ---
+  1. [conf=0.9211] "  After the season 5 finale the (apparently) deceased John Locke probably qualifies as the poster boy of this trope, hav..."
+  2. [conf=0.8452] "Lydia flirts with Stiles in the fifth episode when he came by to see if she was okay - much to his delight, at least unt..."
+  3. [conf=0.8204] "  Quinn is shot in the upper arm by Maria after he shoots her to prevent her from killing the other guys."
+  4. [conf=0.8191] "However, it gets more complicated when it turns out that Hurley can see and interact with the spirits of the dead, meani..."
+  5. [conf=0.7764] "Jacob and his brother, who learn that the woman who they believed to be their mother isn't, and they actually come from ..."
+  6. [conf=0.7736] "  Hurlan's father tricks Hambrosia's husband into opening his booby-trapped casket, killing him."
+  7. [conf=0.7659] "As for the hadrosaur, it is attacked by two  Troodon  who fail to actually kill it."
+  8. [conf=0.7638] "Mike dies in Vicki's arms after being shot, but Henry hits the  Reset Button  on the  Groundhog Day Loop  and he's fine."
+  9. [conf=0.7619] "And that she was actually in a  majority  alliance?"
+  10. [conf=0.7547] "Guess what happened to the guy(s) that killed him."
+
+  --- High-Confidence False Negatives (predicted non-spoiler, actually spoiler) ---
+  1. [conf=0.1336] "Lampshaded when Ballard says "Three names, always ominous."
+  2. [conf=0.1462] "Answers don't give you everlasting satisfaction."
+  3. [conf=0.1565] "How are you here?"
+  4. [conf=0.1732] "Given "Christian" was seen wearing the same shoes in the island, some fans were  sure  those shoes meant something."
+  5. [conf=0.1823] "Sometimes, you need to brace yourself for disappointment."
+  6. [conf=0.1915] "The show's use of flashbacks, flashforwards   and  Flash Sideways  allowed the writers to dabble in other genres regular..."
+  7. [conf=0.1992] "Lampshaded:  Boyd:  Topher  has ethical problems [with this]."
+  8. [conf=0.2061] "Nonetheless, predators that threaten the protagonist animal in each story are often portrayed as antagonistic in a sense..."
+  9. [conf=0.2195] "Christian  How are YOU here ?"
+  10. [conf=0.2254] " Mellie fits this like a tailored suit."
+
+  --- Most Frequent Words in False Positives (top 20) ---
+  episode(16), .(16), ,(15), season(11), actually(11), first(10), -(10)
+
+  --- Most Frequent Words in False Negatives (top 20) ---
+  .(60), ,(26), island(16), "(16), man(15), it's(14), alpha(13), malcolm(12), time(11)
+
+  --- Borderline Predictions (0.45 < prob < 0.55) ---
+  278 samples (18.8% of test set) in the borderline zone
+  Accuracy in borderline zone: 55.0%
+  Spoiler rate in borderline zone: 53.6%
+
+################################################################################
+# CROSS-MODEL AGREEMENT: TV Tropes Movies
+################################################################################
+
+  --- Agreement Distribution (out of 5 models) ---
+       Models predicting spoiler    Count % of total   Actual spoiler %
+  ------------------------------ -------- ---------- ------------------
+  0/5 models                        664      45.0%              36.7%
+  1/5 models                        621      42.0%              62.6%
+  2/5 models                        190      12.9%              75.3%
+  3/5 models                          2       0.1%              50.0%
+
+  Unanimous agreement: 664 samples (45.0%)
+  All predict non-spoiler: 664 (correct: 420, wrong: 244)
+
+  All models wrong: 244 samples
+  Sample universally misclassified sentences:
+  1. [SPOILER] "Neither of their bodies show much sign of injury after the fight, despite the several "stabbing" sound-effects you can h..."
+  2. [SPOILER] "How are you here?"
+  3. [SPOILER] "Stephen Kepler  aka Alpha  has one   once he changes into Doll attire, it becomes apparent how well built he is."
+  4. [SPOILER] "Both shows end with   most major mysteries being disregarded in favor of character analysis in purgatory."
+  5. [SPOILER] "Compounded the next season when Dickie looks for the money from the sale and is given a cooler with a few hundred dollar..."
+  6. [SPOILER] "Every single move Echo makes is taken from fights she's been in in previous episodes, as proved by the constant flashbac..."
+  7. [SPOILER] "Answers don't give you everlasting satisfaction."
+  8. [SPOILER] "If Mags Bennett didn't qualify as one before,  crippling her son Coover's hand with a ball peen hammer  should remove al..."
+
+
+Loading TV Tropes Books text...
+
+################################################################################
+# ERROR ANALYSIS: ELECTRA — Books
+################################################################################
+
+  Total samples: 67579
+  Class distribution: 11281 spoiler (16.7%) / 56298 non-spoiler (83.3%)
+  TP: 9745  FP: 47131  TN: 9167  FN: 1536
+  Error rate: 72.0%
+
+  --- Prediction Confidence Distribution ---
+  Bin             Count % of total  Spoiler %
+  ------------ -------- ---------- ----------
+  [0.2-0.3)          2       0.0%       0.0%
+  [0.3-0.4)        194       0.3%       6.7%
+  [0.4-0.5)      10507      15.5%      14.5%
+  [0.5-0.6)      47373      70.1%      17.1%
+  [0.6-0.7)       9402      13.9%      17.3%
+  [0.7-0.8)        101       0.1%      12.9%
+
+  --- Error Rate by Sentence Length ---
+  Length             Count  Error %       FP       FN  Spoiler %
+  --------------- -------- -------- -------- -------- ----------
+  1-5                 4103    63.7%     2453      162      12.3%
+  6-10               11506    66.2%     7271      351      13.3%
+  11-20              26436    73.2%    18729      612      15.7%
+  21-30              15946    74.7%    11622      284      19.0%
+  31-50               8395    75.4%     6213      114      20.8%
+  51-100              1172    71.9%      830       13      25.3%
+  101+                  21    61.9%       13        0      33.3%
+
+  --- High-Confidence False Positives (predicted spoiler, actually not) ---
+  1. [conf=0.7961] "Drunk on the Dark Side"
+  2. [conf=0.7589] "It's about the people who Henderson meet in Africa believing you can tell a person's personality and character just by l..."
+  3. [conf=0.7566] "Tempting Fate"
+  4. [conf=0.7553] "Agent Zamm to most of the people she comes in contact with.including the people she rescues."
+  5. [conf=0.7509] "A House Divided"
+  6. [conf=0.7509] "A House Divided"
+  7. [conf=0.7490] "At the end of the day, mercenaries are expensive, unreliable, unruly and often very poorly trained."
+  8. [conf=0.7432] "Growing Up Sucks"
+  9. [conf=0.7416] "Welcome Home/Go Away"
+  10. [conf=0.7416] "Trapped in Another World"
+
+  --- High-Confidence False Negatives (predicted non-spoiler, actually spoiler) ---
+  1. [conf=0.3648] "Delivered by Tekaal to Rhysel's parents"
+  2. [conf=0.3679] "There's also Slyte , but that one happens to be an "Incubating" Super Entity."
+  3. [conf=0.3706] "Weren't you listening?"
+  4. [conf=0.3708] "Because Teera is a Pash-shan.""
+  5. [conf=0.3715] "Her death by an unknown assassin saddens her entire herd, and even the vultures willingly don't eat her body."
+  6. [conf=0.3755] "That's Slyte.""
+  7. [conf=0.3757] "That wasn't Slyte."
+  8. [conf=0.3921] "Cardinal Oscar Camano, although he is technically a servant to Gaal-Ham-Gaal."
+  9. [conf=0.3934] "believing it to be a mercy."
+  10. [conf=0.3945] "With Musk, if you wanted to know."
+
+  --- Most Frequent Words in False Positives (top 20) ---
+  it's(1957)
+
+  --- Most Frequent Words in False Negatives (top 20) ---
+  it's(74), ,(57), actually(50)
+
+  --- Borderline Predictions (0.45 < prob < 0.55) ---
+  32634 samples (48.3% of test set) in the borderline zone
+  Accuracy in borderline zone: 35.3%
+  Spoiler rate in borderline zone: 16.1%
+
+################################################################################
+# ERROR ANALYSIS: TF-IDF+LogReg — Books
+################################################################################
+
+  Total samples: 67579
+  Class distribution: 11281 spoiler (16.7%) / 56298 non-spoiler (83.3%)
+  TP: 7670  FP: 13396  TN: 42902  FN: 3611
+  Error rate: 25.2%
+
+  --- Prediction Confidence Distribution ---
+  Bin             Count % of total  Spoiler %
+  ------------ -------- ---------- ----------
+  [0.0-0.1)       7310      10.8%       1.7%
+  [0.1-0.2)      11688      17.3%       4.2%
+  [0.2-0.3)      10821      16.0%       7.3%
+  [0.3-0.4)       9127      13.5%      11.3%
+  [0.4-0.5)       7567      11.2%      15.6%
+  [0.5-0.6)       6343       9.4%      21.7%
+  [0.6-0.7)       5320       7.9%      29.1%
+  [0.7-0.8)       4252       6.3%      38.7%
+  [0.8-0.9)       3307       4.9%      53.6%
+  [0.9-1.0)       1844       2.7%      72.1%
+
+  --- Error Rate by Sentence Length ---
+  Length             Count  Error %       FP       FN  Spoiler %
+  --------------- -------- -------- -------- -------- ----------
+  1-5                 4103    19.4%      559      236      12.3%
+  6-10               11506    21.8%     1857      654      13.3%
+  11-20              26436    24.3%     5059     1363      15.7%
+  21-30              15946    27.3%     3505      842      19.0%
+  31-50               8395    30.4%     2113      443      20.8%
+  51-100              1172    31.9%      302       72      25.3%
+  101+                  21     9.5%        1        1      33.3%
+
+  --- High-Confidence False Positives (predicted spoiler, actually not) ---
+  1. [conf=0.9979] "Aschenbach ultimately dies."
+  2. [conf=0.9930] "Buckley dies again."
+  3. [conf=0.9919] "And the ending reveals that the real Posthumous Character is Zorillo the drug lord, as Moore killed him and assumed his ..."
+  4. [conf=0.9901] "Kate Kincaid kills herself after killing her husband and his security chief, once she finds out that they abused and mur..."
+  5. [conf=0.9892] "The epilogue ends at the Allgoods execution."
+  6. [conf=0.9872] "It's revealed to be the Killing Curse, Avada Kedavra. ("
+  7. [conf=0.9870] "In the end Levana gets killed and Selene becomes the new queen."
+  8. [conf=0.9863] "Harry (finally) turns out to be right about Malfoy being a Death Eater and planning something."
+  9. [conf=0.9861] "In The Reveal, it turns out this is how Zeller learned the truth about Pierce's sister."
+  10. [conf=0.9833] "It turns out that Centerpoint Station, which our heroes destroyed in Legacy of the Force, was the thing keeping the can ..."
+
+  --- High-Confidence False Negatives (predicted non-spoiler, actually spoiler) ---
+  1. [conf=0.0216] "In real life, John Ronald Reuel Tolkien preferred his second name."
+  2. [conf=0.0271] "Nope, no science fiction or cloning in this movie."
+  3. [conf=0.0281] "Minorities are often subject to this by default, but an Israeli major who tortures the protagonist is depicted as well e..."
+  4. [conf=0.0291] "to the common treatment of gays in Japanese media, who are often highly indiscriminate or scare the same sex people arou..."
+  5. [conf=0.0299] "In the grand tradition of Moving Pictures and Soul Music, Walter's opera titles are all puns on popular musicals."
+  6. [conf=0.0348] "Adult cockatrices are beautiful."
+  7. [conf=0.0374] "Luce seems to fill this role for Orae - it's mentioned that she has higher-than-average intelligence, enough to understa..."
+  8. [conf=0.0376] "Once an Episode, and almost always subverted."
+  9. [conf=0.0392] "Apparently, the French- and Italian-dominated League is gradually marginalizing the German contingent, with the Spanish ..."
+  10. [conf=0.0400] "Deliberate Values Dissonance Being in a pseudo-medieval setting based on celtic culture, this shows up in many things."
+
+  --- Most Frequent Words in False Positives (top 20) ---
+  it's(639), end(545)
+
+  --- Most Frequent Words in False Negatives (top 20) ---
+  it's(169)
+
+  --- Borderline Predictions (0.45 < prob < 0.55) ---
+  6896 samples (10.2% of test set) in the borderline zone
+  Accuracy in borderline zone: 52.0%
+  Spoiler rate in borderline zone: 18.2%
+
+################################################################################
+# CROSS-MODEL AGREEMENT: TV Tropes Books
+################################################################################
+
+  --- Agreement Distribution (out of 3 models) ---
+       Models predicting spoiler    Count % of total   Actual spoiler %
+  ------------------------------ -------- ---------- ------------------
+  0/3 models                         12       0.0%               8.3%
+  1/3 models                       8065      11.9%               7.8%
+  2/3 models                      41165      60.9%               9.5%
+  3/3 models                      18337      27.1%              36.8%
+
+  Unanimous agreement: 18349 samples (27.2%)
+  All predict spoiler: 18337 (correct: 6743, wrong: 11594)
+  All predict non-spoiler: 12 (correct: 11, wrong: 1)
+
+  All models wrong: 11595 samples
+  Sample universally misclassified sentences:
+  1. [NON-SPOILER] "Before he hooked up with Miranda Dorst, this was not an unusual situation for Daniel."
+  2. [NON-SPOILER] "He struggle to lead a normal life however, as he still carry both physical and emotional scars."
+  3. [NON-SPOILER] "Seyonne is Conditioned to Accept Horror from sixteen years of slavery, but even he is annoyed to be woken up right befor..."
+  4. [NON-SPOILER] "The novel ends with Fandorin getting shot in the head."
+  5. [NON-SPOILER] "Iff, Mali, Goopy, and Bagha all get put in charge of their respective departments at the end of the story, despite havin..."
+  6. [NON-SPOILER] "For details, the beetle's venom initially causes swelling and fever, but over time, cause paralysis and the victim to li..."
+  7. [NON-SPOILER] "Terry when he finds out the truth about Emilys possession."
+  8. [NON-SPOILER] "Inverted in the novel - fairies have short lifespans, short enough that at the beginning of the book Tinker Bell hasn't ..."
+
+
+Loading Goodreads text (this may take a moment)...
+
+################################################################################
+# ERROR ANALYSIS: BERT — Goodreads (single)
+################################################################################
+
+  Total samples: 320183
+  Class distribution: 56899 spoiler (17.8%) / 263284 non-spoiler (82.2%)
+  TP: 587  FP: 2443  TN: 260841  FN: 56312
+  Error rate: 18.4%
+
+  --- Prediction Confidence Distribution ---
+  Bin             Count % of total  Spoiler %
+  ------------ -------- ---------- ----------
+  [0.0-0.1)          9       0.0%      22.2%
+  [0.1-0.2)       6948       2.2%      19.3%
+  [0.2-0.3)      73572      23.0%      18.4%
+  [0.3-0.4)     176167      55.0%      17.4%
+  [0.4-0.5)      60457      18.9%      17.8%
+  [0.5-0.6)       2953       0.9%      19.3%
+  [0.6-0.7)         76       0.0%      23.7%
+  [0.7-0.8)          1       0.0%       0.0%
+
+  --- Error Rate by Sentence Length ---
+  Length             Count  Error %       FP       FN  Spoiler %
+  --------------- -------- -------- -------- -------- ----------
+  1-5                58989    18.0%      241    10371      17.7%
+  6-10               68433    17.3%      356    11467      16.9%
+  11-20             109959    17.4%      801    18321      16.8%
+  21-30              54372    19.0%      585     9726      18.1%
+  31-50              25288    23.3%      389     5508      22.3%
+  51-100              3140    31.5%       71      918      30.1%
+  101+                   2    50.0%        0        1      50.0%
+
+  --- High-Confidence False Positives (predicted spoiler, actually not) ---
+  1. [conf=0.7282] ""One of these days we'll do coffee."
+  2. [conf=0.6902] "Recap: for those of you who take big breaks between books in a series, and need a little reminder of what happened now a..."
+  3. [conf=0.6860] "My favorite quote from the entire book is probably "In new situations, all the trickiest rules are the ones nobody bothe..."
+  4. [conf=0.6710] "Many moments in this book made me laugh out loud (literally) and others had me crying, "Poppy, what!?"
+  5. [conf=0.6701] "Doldurmuslar bir suru insani koca bir malikanenin icine.. Ondan sonra gelsin olumler, gitsin elektrik kesintileri.. Yani..."
+  6. [conf=0.6656] "At a first, superficial glance this novel carries a heavy aura of "What the hell did I just read??"
+  7. [conf=0.6642] "When I reached the ending, I assumed there was more; instead, I got there and thought, "That's it?"
+  8. [conf=0.6623] "The Night Circus, or Le Cirque des Reves ("The Circus of Dreams") opens at night and closes at dawn."
+  9. [conf=0.6483] "The gossip is entertaining, but with the malicious side evident, even coming from characters we otherwise like and admir..."
+  10. [conf=0.6462] "I laughed, because I'm pretty easy going and okay with whatever in books, but I'm betting a whole lot of people rolled t..."
+
+  --- High-Confidence False Negatives (predicted non-spoiler, actually spoiler) ---
+  1. [conf=0.0879] "She is 17 and she is on her way to college."
+  2. [conf=0.0960] "Hero was raised in an abusive home and suffers from PTSD."
+  3. [conf=0.1040] "She was given drugs because she couldnt sleep and as she is in a drug induced sleep, he comes crashing through the house..."
+  4. [conf=0.1057] "He finds her sleeping in the stairwell of the rival ad firm (because the poor can only afford to sleep in the stairs of ..."
+  5. [conf=0.1085] "She then finds Josh and she finds out that he can step without the box."
+  6. [conf=0.1111] "There he meets the Weasley family, who show him how to pass through the magic wall to Platform 93/4, where the train tha..."
+  7. [conf=0.1143] "Guided by Hagrid, he buys the equipment he will need for his first year at Hogwarts and as a birthday gift Harry receive..."
+  8. [conf=0.1156] "Ginny wisely explains to him how he is willing to die for everyone (see: the Battle of Hogwarts) and how Albus needs mor..."
+  9. [conf=0.1163] "His sister has breast cancer and he only agreed to hypnotize Olivia because the money would pay for her surgery."
+  10. [conf=0.1169] "When Adam and his wolves reached her garage, he is too late save her from the ordeal."
+
+  --- Most Frequent Words in False Positives (top 20) ---
+  book(199), didn't(197), i'm(187), -(142)
+
+  --- Most Frequent Words in False Negatives (top 20) ---
+  book(2729)
+
+  --- Borderline Predictions (0.45 < prob < 0.55) ---
+  16095 samples (5.0% of test set) in the borderline zone
+  Accuracy in borderline zone: 71.8%
+  Spoiler rate in borderline zone: 18.5%
+
+################################################################################
+# ERROR ANALYSIS: BERT — Goodreads (genre)
+################################################################################
+
+  Total samples: 320183
+  Class distribution: 56899 spoiler (17.8%) / 263284 non-spoiler (82.2%)
+  TP: 56833  FP: 262017  TN: 1267  FN: 66
+  Error rate: 81.9%
+
+  --- Prediction Confidence Distribution ---
+  Bin             Count % of total  Spoiler %
+  ------------ -------- ---------- ----------
+  [0.2-0.3)          1       0.0%       0.0%
+  [0.3-0.4)         21       0.0%       4.8%
+  [0.4-0.5)       1311       0.4%       5.0%
+  [0.5-0.6)      39776      12.4%       9.9%
+  [0.6-0.7)     216894      67.7%      17.3%
+  [0.7-0.8)      61694      19.3%      24.8%
+  [0.8-0.9)        486       0.2%      36.8%
+
+  --- Error Rate by Sentence Length ---
+  Length             Count  Error %       FP       FN  Spoiler %
+  --------------- -------- -------- -------- -------- ----------
+  1-5                58989    82.0%    48385        3      17.7%
+  6-10               68433    82.9%    56722       10      16.9%
+  11-20             109959    82.8%    91004       23      16.8%
+  21-30              54372    81.4%    44233       14      18.1%
+  31-50              25288    77.2%    19501       14      22.3%
+  51-100              3140    69.2%     2171        2      30.1%
+  101+                   2    50.0%        1        0      50.0%
+
+  --- High-Confidence False Positives (predicted spoiler, actually not) ---
+  1. [conf=0.8922] "Wistan is a Saxon warrior beyond compare, but he does not love Britons: "It was Britons under Arthur slaughtered our kin..."
+  2. [conf=0.8570] "She unties Mirren's hands and talks or slurs because she is so high."
+  3. [conf=0.8530] "walcott's full reply: "It may seem so simple to say that it is sea."
+  4. [conf=0.8530] "But we are treated to sentences like this for example: "The man-whore doesn't even want you."
+  5. [conf=0.8527] "He has such gentlemanly mannerisms that Brewer tosses in and make me go, "VLAD DON'T DO IT."
+  6. [conf=0.8514] """He drew iron tears down Pluto's cheek,"
+  7. [conf=0.8511] "And yes there was violence, and a bomb killed policemen, but contrary to Holmes; deductions in the book, most of the pol..."
+  8. [conf=0.8477] "Every baroque, overwritten page of Hannibal however, is like, "That line?"
+  9. [conf=0.8476] "Because of this, Gladwell leaps to the fact that, and I quote, "Schools work."
+  10. [conf=0.8476] "The NYC setting is pitch-perfect ("this macaroni and cheese is gluten free, from Ban Bread"), the magazines are all gent..."
+
+  --- High-Confidence False Negatives (predicted non-spoiler, actually spoiler) ---
+  1. [conf=0.3987] "I recommend this book for those looking to try out historical fiction and/or historical romance as well as established H..."
+  2. [conf=0.4014] "The Ending I had a lot of issues with the ending of this book."
+  3. [conf=0.4083] "The first part is set in 1987 and tells the story of Nanami Ishikawa, the daughter of Minami's brother Asahi."
+  4. [conf=0.4145] "When enough Divergents started showing up, they would know they'd been successful, because that's how genetics works."
+  5. [conf=0.4218] "It tells the story of Minami Hirano, a woman in her twenties who survived the bombing when she was a teenager, along wit..."
+  6. [conf=0.4345] "--PLEASE READ AFTER AT LEAST YOU'VE READ THE FIRST BOOK OF THIS SERIES OR YOU MIGHT PROCEED AT YOUR OWN RISK--"
+  7. [conf=0.4390] "-When the people in Limbo have the chance to pass on, they don't make immediate movement; instead, they take their time ..."
+  8. [conf=0.4454] "<<I've decided that I'm not going to try to squeeze myself into a friendship that hurts me anymore."
+  9. [conf=0.4466] "This volume focuses on the benefits gained when Yukino and Arima stop pretending to be perfect and let their true selves..."
+  10. [conf=0.4506] "The second part of Country of Cherry Blossoms takes place in 2004 when Nanami is all grown up and decides to secretly fo..."
+
+  --- Most Frequent Words in False Positives (top 20) ---
+  book(26744), read(12951), it's(11529), love(10457), story(10332)
+
+  --- Most Frequent Words in False Negatives (top 20) ---
+  book(12), love(8), two(8), -(6), read(6), mother(5), story(5), first(5), blink,(5), it's(4), time(4), part(4)
+
+  --- Borderline Predictions (0.45 < prob < 0.55) ---
+  8285 samples (2.6% of test set) in the borderline zone
+  Accuracy in borderline zone: 19.9%
+  Spoiler rate in borderline zone: 6.8%
+
+################################################################################
+# ERROR ANALYSIS: TF-IDF+LogReg — Goodreads
+################################################################################
+
+  Total samples: 320183
+  Class distribution: 56899 spoiler (17.8%) / 263284 non-spoiler (82.2%)
+  TP: 39451  FP: 78699  TN: 184585  FN: 17448
+  Error rate: 30.0%
+
+  --- Prediction Confidence Distribution ---
+  Bin             Count % of total  Spoiler %
+  ------------ -------- ---------- ----------
+  [0.0-0.1)      31132       9.7%       1.7%
+  [0.1-0.2)      42848      13.4%       4.1%
+  [0.2-0.3)      42325      13.2%       7.5%
+  [0.3-0.4)      41917      13.1%      11.4%
+  [0.4-0.5)      43811      13.7%      16.4%
+  [0.5-0.6)      39292      12.3%      21.4%
+  [0.6-0.7)      32680      10.2%      28.3%
+  [0.7-0.8)      24818       7.8%      37.9%
+  [0.8-0.9)      15307       4.8%      52.0%
+  [0.9-1.0)       6053       1.9%      72.9%
+
+  --- Error Rate by Sentence Length ---
+  Length             Count  Error %       FP       FN  Spoiler %
+  --------------- -------- -------- -------- -------- ----------
+  1-5                58989    33.6%    15984     3825      17.7%
+  6-10               68433    29.2%    16043     3971      16.9%
+  11-20             109959    28.3%    25631     5514      16.8%
+  21-30              54372    29.6%    13546     2573      18.1%
+  31-50              25288    31.8%     6696     1348      22.3%
+  51-100              3140    32.4%      799      217      30.1%
+  101+                   2     0.0%        0        0      50.0%
+
+  --- High-Confidence False Positives (predicted spoiler, actually not) ---
+  1. [conf=0.9926] "I died!"
+  2. [conf=0.9926] "I died."
+  3. [conf=0.9894] "Even if they had failed at protecting Nehemia and the princess had been killed, Chaol would have known that he had done ..."
+  4. [conf=0.9886] "dies."
+  5. [conf=0.9886] "*dies*"
+  6. [conf=0.9886] "*dies*"
+  7. [conf=0.9876] "But the fact that he got Bellatrix pregnant almost right before the Battle of Hogwarts makes absolutely no sense."
+  8. [conf=0.9875] "Blue and Gansey NOT kissing, Adam moving rocks, Ronan making dreams in the Barns, Maura in a cave, Persephone being weir..."
+  9. [conf=0.9873] "HEA yes/no ?"
+  10. [conf=0.9872] "They had a baby before Paul died."
+
+  --- High-Confidence False Negatives (predicted non-spoiler, actually spoiler) ---
+  1. [conf=0.0060] "Review."
+  2. [conf=0.0075] "If you enjoy my reviews, please visit my blog Salty Good Reads @ Wordpress."
+  3. [conf=0.0091] "BOOK."
+  4. [conf=0.0109] "Highly recommended to fantasy readers!"
+  5. [conf=0.0112] "At times, it's a five: I couldn't put it down -- read it in one afternoon on my flights from Los Angeles to Cincinnati."
+  6. [conf=0.0112] "Rating: 2 stars"
+  7. [conf=0.0112] "Rating: 3 Stars"
+  8. [conf=0.0125] "100000000000000000000000000000000000000000000000 / 5 stars"
+  9. [conf=0.0125] "4/5 Stars!"
+  10. [conf=0.0126] "The characters were likable and funny and the writing was very easy to read (at only 230 or so pages!)"
+
+  --- Most Frequent Words in False Positives (top 20) ---
+  
+
+  --- Most Frequent Words in False Negatives (top 20) ---
+  book(1425), it's(794), -(775), love(729), story(684)
+
+  --- Borderline Predictions (0.45 < prob < 0.55) ---
+  40800 samples (12.7% of test set) in the borderline zone
+  Accuracy in borderline zone: 51.8%
+  Spoiler rate in borderline zone: 18.7%
+
+################################################################################
+# CROSS-MODEL AGREEMENT: Goodreads
+################################################################################
+
+  --- Agreement Distribution (out of 5 models) ---
+       Models predicting spoiler    Count % of total   Actual spoiler %
+  ------------------------------ -------- ---------- ------------------
+  1/5 models                       1311       0.4%               3.7%
+  2/5 models                     196864      61.5%               8.7%
+  3/5 models                     119498      37.3%              32.7%
+  4/5 models                       2485       0.8%              30.3%
+  5/5 models                         25       0.0%              36.0%
+
+  Unanimous agreement: 25 samples (0.0%)
+  All predict spoiler: 25 (correct: 9, wrong: 16)
+
+  All models wrong: 16 samples
+  Sample universally misclassified sentences:
+  1. [NON-SPOILER] ""That's been our family home since it was built in the 1600s."
+  2. [NON-SPOILER] ""I prayed to see you one more time."
+  3. [NON-SPOILER] "There was some talk about a father hitting his son because he was gay."
+  4. [NON-SPOILER] "I thought, "What kind of parents don't care about what their daughter actually wants?"
+  5. [NON-SPOILER] ""All right, buddy."
+  6. [NON-SPOILER] "Because we as a species care more about one-upping each other, it immediately becomes a nation vs."
+  7. [NON-SPOILER] "These people definitely had enough a couple of time when they said they didn't."
+  8. [NON-SPOILER] ""That's what you've done for me, Marie."

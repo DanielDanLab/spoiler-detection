@@ -1,3 +1,17 @@
+
+import os, hashlib, urllib.request
+
+def cached_path(url):
+    cache_dir = os.path.join(os.path.expanduser('~'), '.cache', 'spoiler_datasets')
+    os.makedirs(cache_dir, exist_ok=True)
+    filename = hashlib.md5(url.encode()).hexdigest() + '_' + url.split('/')[-1]
+    filepath = os.path.join(cache_dir, filename)
+    if not os.path.exists(filepath):
+        print(f'Downloading {url}...')
+        urllib.request.urlretrieve(url, filepath)
+        print(f'Saved to {filepath}')
+    return filepath
+
 import numpy as np
 
 
@@ -16,11 +30,12 @@ def get_model_group(model_type):
 
 
 def encode(texts, tokenizer, max_length=512):
-    input_ids = tokenizer.batch_encode_plus(
+    input_ids = tokenizer(
         texts,
-        return_attention_masks=False,
+        return_attention_mask=False,
         return_token_type_ids=False,
-        pad_to_max_length=True,
+        padding="max_length",
+        truncation=True,
         max_length=max_length,
     )["input_ids"]
 

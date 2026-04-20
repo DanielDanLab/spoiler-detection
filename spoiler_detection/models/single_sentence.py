@@ -4,9 +4,9 @@ import transformers
 
 def get_model(model_type):
     if "electra" in model_type:
-        return transformers.TFElectraModel.from_pretrained(model_type)
+        return transformers.TFElectraModel.from_pretrained(model_type, use_safetensors=False, from_pt=False)
 
-    return transformers.TFAutoModel.from_pretrained(model_type)
+    return transformers.TFAutoModel.from_pretrained(model_type, use_safetensors=False, from_pt=False)
 
 
 class SequenceModel(tf.keras.Model):

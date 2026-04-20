@@ -1,18 +1,27 @@
+import os
+# Transformers TensorFlow models in this stack require legacy tf-keras.
+os.environ.setdefault("TF_USE_LEGACY_KERAS", "1")
+
 import gzip
 import hashlib
 import json
 import math
-import os
 import warnings
 from argparse import ArgumentParser
 
 import numpy as np
 import tensorflow as tf
-import tensorflow_addons as tfa
+try:
+    import tensorflow_addons as tfa
+except ImportError:
+    tfa = None
 import transformers
 import wandb
 from tqdm import tqdm
-from wandb.keras import WandbCallback
+try:
+    from wandb.keras import WandbCallback
+except ImportError:
+    from wandb.integration.keras import WandbCallback
 
 from spoiler_detection import WeightedBinaryCrossEntropy, create_optimizer
 from spoiler_detection.datasets import (
@@ -77,30 +86,45 @@ def main(args):
         elif args.loss == "wbce":
             loss = WeightedBinaryCrossEntropy(pos_weight=1, name="loss")
         elif args.loss == "focal":
-            loss = (
-                tfa.losses.SigmoidFocalCrossEntropy(
+            if tfa is not None:
+                loss = (
+                    tfa.losses.SigmoidFocalCrossEntropy(
+                        alpha=0.25,
+                        gamma=2.0,
+                        name="loss",
+                        reduction=tf.keras.losses.Reduction.AUTO,
+                    ),
+                )
+            else:
+                loss = tf.keras.losses.BinaryFocalCrossentropy(
                     alpha=0.25,
                     gamma=2.0,
                     name="loss",
-                    reduction=tf.keras.losses.Reduction.AUTO,
-                ),
-            )
+                )
+
+        metrics = [
+            tf.keras.metrics.AUC(name="auc"),
+            tf.keras.metrics.AUC(name="pr_auc", curve="PR"),
+            tf.keras.metrics.BinaryAccuracy(name="acc"),
+            tf.keras.metrics.TruePositives(name="tp"),
+            tf.keras.metrics.FalsePositives(name="fp"),
+            tf.keras.metrics.TrueNegatives(name="tn"),
+            tf.keras.metrics.FalseNegatives(name="fn"),
+        ]
+        if tfa is not None:
+            metrics.insert(3, tfa.metrics.F1Score(num_classes=1, name="f1", threshold=0.5))
+        else:
+            metrics.insert(3, tf.keras.metrics.F1Score(name="f1", threshold=0.5))
 
         model.compile(
             optimizer,
             loss=loss,
-            metrics=[
-                tf.keras.metrics.AUC(name="auc"),
-                tf.keras.metrics.AUC(name="pr_auc", curve="PR"),
-                tf.keras.metrics.BinaryAccuracy(name="acc"),
-                tfa.metrics.F1Score(num_classes=1, name="f1", threshold=0.5),
-                tf.keras.metrics.TruePositives(name="tp"),
-                tf.keras.metrics.FalsePositives(name="fp"),
-                tf.keras.metrics.TrueNegatives(name="tn"),
-                tf.keras.metrics.FalseNegatives(name="fn"),
-            ],
+            metrics=metrics,
         )
-    model.call(list(test_dataset.take(1))[0][0])  # force model build
+    # Force model build by running a forward pass through __call__
+    for sample_batch in test_dataset.take(1):
+        model(sample_batch[0], training=False)
+        break
     model.load_weights(args.checkpoint, by_name=True)
     test_history = model.evaluate(test_dataset)
     print(dict(zip(model.metrics_names, test_history)))

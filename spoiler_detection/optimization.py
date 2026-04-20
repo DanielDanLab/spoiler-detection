@@ -19,7 +19,10 @@ from __future__ import absolute_import, division, print_function
 import re
 
 import tensorflow as tf
-import tensorflow_addons.optimizers as tfa_optimizers
+try:
+    import tensorflow_addons.optimizers as tfa_optimizers
+except ImportError:
+    tfa_optimizers = None  # LAMB optimizer unavailable; AdamW still works
 from absl import logging
 
 
@@ -111,7 +114,9 @@ def create_optimizer(
     return optimizer
 
 
-class AdamWeightDecay(tf.keras.optimizers.Adam):
+_AdamBase = getattr(tf.keras.optimizers, "legacy", tf.keras.optimizers).Adam
+
+class AdamWeightDecay(_AdamBase):
     """Adam enables L2 weight decay and clip_by_global_norm on gradients.
 
   Just adding the square of the weights to the loss function is *not* the

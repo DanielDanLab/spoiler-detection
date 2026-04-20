@@ -1,18 +1,44 @@
 import tensorflow as tf
 import transformers
-from tensorflow.python.distribute import parameter_server_strategy
-from tensorflow.python.eager import backprop
-from tensorflow.python.keras.engine import data_adapter
-from tensorflow.python.keras.mixed_precision.experimental import (
-    loss_scale_optimizer as lso,
-)
+
+# Compatibility shim for TF 2.x internal API changes
+try:
+    from tensorflow.python.distribute import parameter_server_strategy
+except ImportError:
+    parameter_server_strategy = None
+
+try:
+    from tensorflow.python.eager import backprop
+except ImportError:
+    backprop = tf  # fallback: use tf.GradientTape directly
+
+try:
+    from tensorflow.python.keras.engine import data_adapter
+except ImportError:
+    try:
+        from keras.engine import data_adapter
+    except ImportError:
+        data_adapter = None
+
+try:
+    from tensorflow.python.keras.mixed_precision.experimental import (
+        loss_scale_optimizer as lso,
+    )
+except (ImportError, ModuleNotFoundError):
+    try:
+        from tensorflow.keras.mixed_precision import LossScaleOptimizer as _LSOClass
+        class _LSOCompat:
+            LossScaleOptimizer = _LSOClass
+        lso = _LSOCompat()
+    except ImportError:
+        lso = None
 
 
 def get_model(model_type):
     if "electra" in model_type:
-        return transformers.TFElectraModel.from_pretrained(model_type)
+        return transformers.TFElectraModel.from_pretrained(model_type, use_safetensors=False, from_pt=False)
 
-    return transformers.TFAutoModel.from_pretrained(model_type)
+    return transformers.TFAutoModel.from_pretrained(model_type, use_safetensors=False, from_pt=False)
 
 
 # Adapted from https://github.com/tensorflow/tensorflow/blob/1381fc8e15e22402417b98e3881dfd409998daea/tensorflow/python/keras/engine/training.py#L540
@@ -32,16 +58,16 @@ class SscModel(tf.keras.Model):
         attention_mask = tf.where(
             tf.equal(input_ids, 0), tf.zeros_like(input_ids), tf.ones_like(input_ids)
         )
-        sequence_output = self.transformer([input_ids, attention_mask], **kwargs)[0]
+        sequence_output = self.transformer(input_ids=input_ids, attention_mask=attention_mask, training=kwargs.get("training", False))[0]
         x = self.dropout(sequence_output, training=kwargs.get("training", False))
         out = self.classifier(x)
         return out
 
     def train_step(self, data):
-        data = data_adapter.expand_1d(data)
-        x, y, sample_weight = data_adapter.unpack_x_y_sample_weight(data)
+        x, y = data[0], data[1]
+        sample_weight = data[2] if len(data) > 2 else None
 
-        with backprop.GradientTape() as tape:
+        with tf.GradientTape() as tape:
             y_pred = self(x, training=True)
 
             mask = tf.not_equal(y, -1)
@@ -53,20 +79,15 @@ class SscModel(tf.keras.Model):
                 y, y_pred, sample_weight, regularization_losses=self.losses
             )
 
-        _minimize(
-            self.distribute_strategy,
-            tape,
-            self.optimizer,
-            loss,
-            self.trainable_variables,
-        )
+        gradients = tape.gradient(loss, self.trainable_variables)
+        self.optimizer.apply_gradients(zip(gradients, self.trainable_variables))
 
         self.compiled_metrics.update_state(y, y_pred, sample_weight)
         return {m.name: m.result() for m in self.metrics}
 
     def test_step(self, data):
-        data = data_adapter.expand_1d(data)
-        x, y, sample_weight = data_adapter.unpack_x_y_sample_weight(data)
+        x, y = data[0], data[1]
+        sample_weight = data[2] if len(data) > 2 else None
 
         y_pred = self(x, training=False)
         mask = tf.not_equal(y, -1)
@@ -80,7 +101,7 @@ class SscModel(tf.keras.Model):
 
 def _minimize(strategy, tape, optimizer, loss, trainable_variables):
     with tape:
-        if isinstance(optimizer, lso.LossScaleOptimizer):
+        if lso is not None and isinstance(optimizer, lso.LossScaleOptimizer):
             loss = optimizer.get_scaled_loss(loss)
 
     gradients = tape.gradient(loss, trainable_variables)
@@ -96,7 +117,7 @@ def _minimize(strategy, tape, optimizer, loss, trainable_variables):
         gradients = optimizer._aggregate_gradients(
             zip(gradients, trainable_variables)  # pylint: disable=protected-access
         )
-    if isinstance(optimizer, lso.LossScaleOptimizer):
+    if lso is not None and isinstance(optimizer, lso.LossScaleOptimizer):
         gradients = optimizer.get_unscaled_gradients(gradients)
     gradients = optimizer._clip_gradients(gradients)  # pylint: disable=protected-access
     if trainable_variables:

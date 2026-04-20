@@ -1,0 +1,113 @@
+================================================================================
+  STATISTICAL SIGNIFICANCE TESTS — Spoiler Detection
+================================================================================
+
+
+################################################################################
+# TV Tropes Movies
+################################################################################
+
+  --- Bootstrap 95% Confidence Intervals (2000 resamples) ---
+  Model                                    AUC             PR-AUC                 F1
+  ------------------------- ------------------ ------------------ ------------------
+  BERT                      0.5591 [0.5314-0.5874]  0.5787 [0.5408-0.6184]  0.3309 [0.2949-0.3660]
+  ALBERT                    0.5225 [0.4926-0.5524]  0.5417 [0.5047-0.5773]  0.0000 [0.0000-0.0000]
+  ELECTRA                   0.4789 [0.4496-0.5074]  0.5002 [0.4684-0.5345]  0.0249 [0.0122-0.0405]
+  RoBERTa                   0.5124 [0.4828-0.5419]  0.5328 [0.4986-0.5686]  0.0000 [0.0000-0.0000]
+  TF-IDF+LogReg             0.7336 [0.7066-0.7582]  0.7503 [0.7172-0.7831]  0.6711 [0.6450-0.6977]
+
+  --- McNemar's Test (pairwise, threshold=0.5) ---
+  Comparison                                    b      c      p-value   Significant?
+  ---------------------------------------- ------ ------ ------------ --------------
+  BERT vs ALBERT                              178    122     0.001496         YES **
+  BERT vs ELECTRA                             189    128     0.000752        YES ***
+  BERT vs RoBERTa                             178    122     0.001496         YES **
+  BERT vs TF-IDF+LogReg                       187    429     0.000000        YES ***
+  ALBERT vs ELECTRA                            15     10     0.423711             no
+  ALBERT vs RoBERTa                             0      0     1.000000             no
+  ALBERT vs TF-IDF+LogReg                     192    490     0.000000        YES ***
+  ELECTRA vs RoBERTa                           10     15     0.423711             no
+  ELECTRA vs TF-IDF+LogReg                    193    496     0.000000        YES ***
+  RoBERTa vs TF-IDF+LogReg                    192    490     0.000000        YES ***
+
+  --- Bootstrap Paired AUC Test (5000 resamples) ---
+  Comparison                                 AUC diff      p-value   Significant?
+  ---------------------------------------- ---------- ------------ --------------
+  BERT vs ALBERT                              +0.0377     0.035800          YES *
+  BERT vs ELECTRA                             +0.0808     0.000200        YES ***
+  BERT vs RoBERTa                             +0.0468     0.013000          YES *
+  BERT vs TF-IDF+LogReg                       -0.1743     1.000000             no
+  ALBERT vs ELECTRA                           +0.0431     0.024200          YES *
+  ALBERT vs RoBERTa                           +0.0091     0.338000             no
+  ALBERT vs TF-IDF+LogReg                     -0.2120     1.000000             no
+  ELECTRA vs RoBERTa                          -0.0340     0.945600             no
+  ELECTRA vs TF-IDF+LogReg                    -0.2551     1.000000             no
+  RoBERTa vs TF-IDF+LogReg                    -0.2211     1.000000             no
+
+
+################################################################################
+# TV Tropes Books
+################################################################################
+
+  --- Bootstrap 95% Confidence Intervals (2000 resamples) ---
+  Model                                    AUC             PR-AUC                 F1
+  ------------------------- ------------------ ------------------ ------------------
+  RoBERTa                   0.4789 [0.4733-0.4849]  0.1604 [0.1566-0.1643]  0.2860 [0.2816-0.2901]
+  ELECTRA                   0.5209 [0.5150-0.5267]  0.1735 [0.1695-0.1778]  0.2860 [0.2815-0.2905]
+  TF-IDF+LogReg             0.7968 [0.7924-0.8013]  0.4768 [0.4670-0.4868]  0.4743 [0.4675-0.4807]
+
+  --- McNemar's Test (pairwise, threshold=0.5) ---
+  Comparison                                    b      c      p-value   Significant?
+  ---------------------------------------- ------ ------ ------------ --------------
+  RoBERTa vs ELECTRA                         1616   9172     0.000000        YES ***
+  RoBERTa vs TF-IDF+LogReg                   3626  42842     0.000000        YES ***
+  ELECTRA vs TF-IDF+LogReg                   4772  36432     0.000000        YES ***
+
+  --- Bootstrap Paired AUC Test (5000 resamples) ---
+  Comparison                                 AUC diff      p-value   Significant?
+  ---------------------------------------- ---------- ------------ --------------
+  RoBERTa vs ELECTRA                          -0.0417     1.000000             no
+  RoBERTa vs TF-IDF+LogReg                    -0.3176     1.000000             no
+  ELECTRA vs TF-IDF+LogReg                    -0.2760     1.000000             no
+
+
+################################################################################
+# Goodreads
+################################################################################
+
+  --- Bootstrap 95% Confidence Intervals (2000 resamples) ---
+  Model                                    AUC             PR-AUC                 F1
+  ------------------------- ------------------ ------------------ ------------------
+  BERT (single)             0.4939 [0.4912-0.4964]  0.1774 [0.1755-0.1793]  0.0196 [0.0181-0.0212]
+  BERT (genre)              0.5994 [0.5969-0.6020]  0.2307 [0.2281-0.2332]  0.3025 [0.3007-0.3045]
+  BERT (genre votes)        0.4862 [0.4835-0.4889]  0.1771 [0.1752-0.1791]  0.3017 [0.2998-0.3036]
+  RoBERTa                   0.4870 [0.4844-0.4896]  0.1720 [0.1701-0.1738]  0.0193 [0.0177-0.0209]
+  TF-IDF+LogReg             0.7723 [0.7703-0.7743]  0.4470 [0.4429-0.4513]  0.4507 [0.4479-0.4539]
+
+  --- McNemar's Test (pairwise, threshold=0.5) ---
+  Comparison                                    b      c      p-value   Significant?
+  ---------------------------------------- ------ ------ ------------ --------------
+  BERT (single) vs BERT (genre)            259586  56258     0.000000        YES ***
+  BERT (single) vs BERT (genre votes)      260616  56260     0.000000        YES ***
+  BERT (single) vs RoBERTa                   3624   2982     0.000000        YES ***
+  BERT (single) vs TF-IDF+LogReg            78079  40687     0.000000        YES ***
+  BERT (genre) vs BERT (genre votes)         1321    293     0.000000        YES ***
+  BERT (genre) vs RoBERTa                   56253 258939     0.000000        YES ***
+  BERT (genre) vs TF-IDF+LogReg             17513 183449     0.000000        YES ***
+  BERT (genre votes) vs RoBERTa             56267 259981     0.000000        YES ***
+  BERT (genre votes) vs TF-IDF+LogReg       17551 184515     0.000000        YES ***
+  RoBERTa vs TF-IDF+LogReg                  77966  41216     0.000000        YES ***
+
+  --- Bootstrap Paired AUC Test (5000 resamples) ---
+  Comparison                                 AUC diff      p-value   Significant?
+  ---------------------------------------- ---------- ------------ --------------
+  BERT (single) vs BERT (genre)               -0.1056     1.000000             no
+  BERT (single) vs BERT (genre votes)         +0.0076     0.000000        YES ***
+  BERT (single) vs RoBERTa                    +0.0068     0.000000        YES ***
+  BERT (single) vs TF-IDF+LogReg              -0.2784     1.000000             no
+  BERT (genre) vs BERT (genre votes)          +0.1132     0.000000        YES ***
+  BERT (genre) vs RoBERTa                     +0.1124     0.000000        YES ***
+  BERT (genre) vs TF-IDF+LogReg               -0.1728     1.000000             no
+  BERT (genre votes) vs RoBERTa               -0.0009     0.657000             no
+  BERT (genre votes) vs TF-IDF+LogReg         -0.2861     1.000000             no
+  RoBERTa vs TF-IDF+LogReg                    -0.2852     1.000000             no
